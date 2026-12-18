@@ -1,0 +1,7 @@
+# Datos crudos: se bajan con R/01_descarga.R
+data/raw/*
+!data/raw/.gitkeep
+.Rhistory
+.RData
+.Rproj.user/
+*_files/
