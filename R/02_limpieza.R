@@ -13,7 +13,8 @@ message("\n== Indicadores censales por radio")
 censo <- arrow::open_dataset(ruta_raw("censo_radios")) |>
   filter(valor_provincia == "02",
          codigo_variable %in% c("HOGAR_NBI_TOT", "HOGAR_NBI_HAC", "HOGAR_H20CP",
-                                "HOGAR_EDUHOG", "HOGAR_IPMH", "PERSONA_P02")) |>
+                                "HOGAR_EDUHOG", "HOGAR_IPMH", "PERSONA_P02",
+                                "HOGAR_H19", "HOGAR_H15_17_18")) |>
   select(id_geo, codigo_variable, valor_categoria, conteo) |>
   collect() |>
   mutate(cat = as.integer(valor_categoria))
@@ -43,7 +44,14 @@ ind <- unir(
   contar("HOGAR_EDUHOG", 4:5)              |> rename(h_clima_alto = n),
   # Índice de privación material de los hogares (IPMH, INDEC). No entra al
   # índice: se usa en 03 como validación externa a nivel radio.
-  contar("HOGAR_IPMH", 2:4)                |> rename(h_ipmh = n)
+  contar("HOGAR_IPMH", 2:4)                |> rename(h_ipmh = n),
+  # Capas descriptivas de servicios domiciliarios (no entran al índice):
+  # - cocina con garrafa, gas en tubo, leña u otro: proxy de falta de acceso
+  #   a gas de red. No se cuenta la electricidad, porque muchos edificios
+  #   nuevos de nivel alto son "todo eléctrico" sin que sea una privación.
+  contar("HOGAR_H19", 3:6)                 |> rename(h_sin_gas = n),
+  # - sin inodoro con descarga de agua y desagüe a red pública (cloaca)
+  contar("HOGAR_H15_17_18", 2:4)           |> rename(h_sin_cloaca = n)
 ) |>
   mutate(across(-id_geo, \(x) replace_na(x, 0L)))
 
@@ -63,13 +71,20 @@ ind <- ind |>
     pct_hacin_crit= h_hacin_critico / hogares,
     pct_clima_bajo= h_clima_bajo / h_clima_valido,
     pct_clima_alto= h_clima_alto / h_clima_valido,
-    pct_ipmh      = h_ipmh / hogares
+    pct_ipmh      = h_ipmh / hogares,
+    pct_sin_gas   = h_sin_gas / hogares,
+    pct_sin_cloaca= h_sin_cloaca / hogares
   )
 
 chequear(nrow(ind) == 3820, "hay una fila por radio (3.820)")
 chequear(all(ind$h_nbi <= ind$hogares & ind$h_hacin <= ind$hogares), "ningún numerador supera su denominador")
 chequear(all(ind$h_hacin_critico <= ind$h_hacin), "el hacinamiento crítico (>3) es un subconjunto del hacinamiento (>=2)")
 chequear(all(ind$comuna %in% 1:15), "todos los radios tienen comuna 1 a 15")
+tot_gas <- sum(ind$h_sin_gas) / sum(ind$hogares); tot_clo <- sum(ind$h_sin_cloaca) / sum(ind$hogares)
+message(sprintf("  CABA: %.1f%% de hogares cocina con garrafa u otro combustible; %.1f%% sin baño con descarga a cloaca",
+                100 * tot_gas, 100 * tot_clo))
+chequear(tot_gas > 0.03 && tot_gas < 0.10 && tot_clo > 0.005 && tot_clo < 0.05,
+         "las proporciones de CABA de gas y saneamiento están en el rango esperado")
 
 # Radios con pocos hogares: los porcentajes son muy inestables (un hogar
 # mueve mucho la tasa). Se marcan y no entran al índice.
@@ -78,7 +93,7 @@ ind <- ind |> mutate(pocos_hogares = hogares < UMBRAL_HOGARES)
 message(sprintf("  radios con menos de %d hogares: %d (%.2f%% de la población); quedan sin índice",
                 UMBRAL_HOGARES, sum(ind$pocos_hogares),
                 100 * sum(ind$personas[ind$pocos_hogares]) / sum(ind$personas)))
-print(summary(select(ind, hogares, pct_nbi, pct_hacin, pct_clima_bajo, clima_prom)))
+print(summary(select(ind, hogares, pct_nbi, pct_hacin, pct_clima_bajo, clima_prom, pct_sin_gas, pct_sin_cloaca)))
 
 # 2. Geometría -----------------------------------------------------------------
 message("\n== Geometría de radios")

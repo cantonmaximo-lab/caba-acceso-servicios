@@ -23,7 +23,10 @@ Mapa interactivo de los 3.820 radios censales de la Ciudad de Buenos Aires que c
 
 - **Escuelas: distribución pareja.** No hay relación entre nivel socioeconómico y distancia a una escuela estatal.
 - **Salud pública: distribución compensatoria.** Los radios más pobres están más cerca de un efector público. Es consistente con la ubicación de muchos CeSAC en villas y barrios populares (y con que en los radios de mayor nivel predomina la cobertura por obra social o prepaga, que no está en el mapa).
-- **Subte: distribución regresiva.** En el quintil más bajo el 52% de la población vive a más de 1 km de una estación; en el más alto, el 22%. La red cubre el centro y el norte y deja lejos al sur.
+- **Subte: distribución regresiva.** En el quintil más bajo el 52% de la población vive a más de 1 km de una estación; en el más alto, el 22%. La relación radio por radio es débil (rho = −0,14): la diferencia está sobre todo entre los extremos, porque la red cubre el centro y el norte y deja lejos al sur.
+- **Gas y cloacas: privaciones muy concentradas.** En toda la ciudad, el 6,7% de los hogares cocina con garrafa u otro combustible sin gas de red y el 2,8% no tiene baño con descarga a cloaca. Pero en algunos radios (villas, asentamientos, inquilinatos) afecta a la mayoría de los hogares. Son capas descriptivas del mapa y no entran al índice (el NBI ya incluye las condiciones sanitarias).
+
+Todo esto es descriptivo: muestra cómo se reparten los servicios, no por qué. El censo cubre a toda la población, así que las medianas no tienen error de muestreo.
 
 ## Fuentes
 
@@ -89,6 +92,30 @@ Para cada radio mido la distancia en línea recta desde un punto garantizado den
 
 Todo se calcula en la proyección oficial de la Ciudad (POSGAR 2007 / CABA 2019, EPSG:9498), en metros. El padrón de escuelas viene en la proyección anterior (Gauss-Krüger Buenos Aires); el script 01 verifica la conversión comprobando que el 99,9% de las escuelas cae en la comuna que declara el padrón. Las distancias se verifican contra un cálculo por fuerza bruta en una muestra de radios.
 
+### 4. Capas de servicios domiciliarios
+
+- **Sin gas de red**: hogares que cocinan principalmente con garrafa, gas en tubo, leña u otro combustible (`HOGAR_H19`, categorías 3-6). No se cuenta la electricidad, porque muchos edificios nuevos de nivel alto son "todo eléctrico" sin que eso sea una privación.
+- **Sin cloaca**: hogares sin inodoro con descarga de agua y desagüe a red pública (`HOGAR_H15_17_18`, categorías 2-4).
+- **Agua**: el 98% de los hogares de CABA tiene agua de red; varía tan poco que no se mapea.
+- **Estabilidad del suministro eléctrico**: no hay un dato público por radio. El censo no lo mide y el ENRE publica los cortes en tiempo real, sin un histórico descargable por zona.
+
+### 5. Decisiones de diseño del mapa
+
+- Los 3.820 radios se dibujan una sola vez y un selector cambia la variable que los colorea: el HTML pesa 6 MB en lugar de ~30.
+- Paleta *viridis* para los quintiles, que es apta para daltonismo y no tiene un color blanco intermedio que se confunda con "sin dato".
+- Los radios con menos de 2.000 hab/km² (37 radios: parques, puerto, zonas industriales) se dibujan más transparentes. Ocupan el 20% de la superficie, pero tienen el 0,6% de la población.
+- En celulares el selector arranca plegado. Dentro de la página, un dedo hace scroll y dos dedos hacen zoom. Hay un botón para abrir el mapa en pantalla completa.
+- El popup de cada radio muestra el quintil, no el puntaje z, que no se interpreta solo. El ingreso de la EAH aclara que es un dato de toda la comuna.
+
+## Antecedentes
+
+- **Factor Data, IDAES-UNSAM y Fundación Bunge y Born (2020), dirigido por Germán Rosati.** Midió el tiempo a pie a seis servicios por radio censal en el AMBA, con el Censo 2010 y la red de calles. Es el antecedente más directo; la v2 de este proyecto (distancia a pie) va en esa dirección. [Nota de UNSAM](https://noticias.unsam.edu.ar/2020/07/08/cuarentena-y-desigualdad-dime-donde-vives-y-te-dire-a-cuantos-servicios-accedes/)
+- **"Geografías de la desigualdad en el nuevo milenio: los mapas sociales de la Buenos Aires metropolitana".** Cartografía social del AMBA. [ResearchGate](https://www.researchgate.net/publication/346231002_Geografias_de_la_desigualdad_en_el_nuevo_milenio_los_mapas_sociales_de_la_Buenos_Aires_metropolitana)
+- **Atlas de Espacios Verdes (Brust et al., Jornadas IDERA 2023).** Acceso a espacios verdes. [PDF](https://opendata.fi.uncoma.edu.ar/jornadasIDERA/trabajos2023/Brust_etal.pdf)
+- **Índice de Privación Material de los Hogares (IPMH), INDEC.** Se usa acá como validación externa del índice.
+
+Lo que agrega este proyecto: Censo 2022, un índice validado de forma explícita contra el ingreso y un código reproducible de punta a punta, con chequeos automáticos en cada paso.
+
 ## Limitaciones
 
 - **Falacia ecológica.** Los datos describen radios, no personas. Un radio de nivel alto puede tener hogares pobres, y que un radio esté cerca de una escuela no dice si sus chicos van a esa escuela.
@@ -96,6 +123,7 @@ Todo se calcula en la proyección oficial de la Ciudad (POSGAR 2007 / CABA 2019,
 - **Distancia en línea recta.** No considera la red de calles, vías, autopistas ni barreras (por ejemplo, el Riachuelo o las vías del ferrocarril). Tampoco la capacidad, calidad, horarios o vacantes de cada servicio.
 - **Efecto borde.** No incluye servicios de la Provincia de Buenos Aires. Para los radios a menos de 1 km del límite (14% de la población) la distancia real puede ser menor.
 - **Radios grandes y poco poblados** (parques, puerto, Ciudad Universitaria) ocupan mucha superficie en el mapa. Las medianas están ponderadas por población, así que no pesan en los resultados, pero sí en la impresión visual.
+- **Error de muestreo de la EAH.** El ingreso por comuna es una estimación de encuesta; con 15 comunas, la validación muestra que el índice ordena bien, no que lo haga con precisión fina.
 - **Fechas distintas.** Censo: mayo de 2022. Padrón de escuelas: vigente a la fecha de descarga (ver `data/raw/registro_descargas.csv`). CeSAC: 2020. Centros Médicos Barriales: 2019. Hospitales y subte: 2022. EAH: 2022. No incluye, por ejemplo, estaciones de subte abiertas después de 2022.
 - **Base del censo derivada.** Ver "Sobre el censo" arriba.
 

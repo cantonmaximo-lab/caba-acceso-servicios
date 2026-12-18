@@ -13,6 +13,8 @@
  .ancho { max-width: 1100px; margin: 0 auto; padding: 0 18px; }
  small, .meta { font: 14px/1.5 system-ui, sans-serif; color: #666; }
  a { color: #2b6c8f; }
+ .boton { display: inline-block; background: #2b6c8f; color: #fff; padding: 8px 14px; border-radius: 6px; text-decoration: none; }
+ .solo-movil { display: none; } @media (max-width: 600px) { .solo-movil { display: block; } .mapa { height: 70vh; } }
 </style></head><body>
 <main>
 <p class="meta">Proyecto de portfolio · datos públicos · R + Leaflet</p>
@@ -20,13 +22,15 @@
 <p class="bajada">Nivel socioeconómico y distancia a escuelas, salud pública y subte en los 3.820 radios censales de la Ciudad de Buenos Aires.</p>
 <p>El censo no pregunta ingresos. Para aproximar el nivel socioeconómico de cada radio armé un índice con tres indicadores del Censo 2022: hogares con necesidades básicas insatisfechas, hogares con hacinamiento y hogares con clima educativo bajo. Después medí la distancia en línea recta desde cada radio hasta el servicio público más cercano de cada tipo.</p>
 </main>
-<div class="ancho"><iframe class="mapa" src="mapa.html" title="Mapa interactivo" loading="lazy"></iframe>
+<div class="ancho"><p class="meta solo-movil"><a class="boton" href="mapa.html">Abrir el mapa en pantalla completa</a></p><iframe class="mapa" src="mapa.html" title="Mapa interactivo" loading="lazy"></iframe>
 <p class="meta">Usá el selector de arriba a la izquierda para cambiar la variable y el control de capas de la derecha para ver los servicios. Tocá un radio para ver sus datos. <a href="mapa.html">Abrir el mapa en pantalla completa</a>.</p></div>
 <main>
 <h2>Lo que muestran los datos</h2>
 <p><b>Las escuelas estatales están repartidas de forma pareja.</b> La persona típica vive a unos 262 m de una primaria estatal en cualquier quintil socioeconómico, y a unos 490 m de una secundaria. La correlación entre índice y distancia es prácticamente nula (rho = 0,01 y 0,06).</p>
 <p><b>La salud pública (CeSAC, centros médicos barriales y hospitales) está más cerca de los radios más pobres.</b> En el quintil más bajo la mediana es 414 m; en el más alto, 748 m. Es consistente con que muchos CeSAC están dentro o cerca de villas y barrios populares: una distribución <i>compensatoria</i>. En los quintiles altos, además, buena parte de la población usa obra social o prepaga, que este mapa no incluye.</p>
-<p><b>Con el subte pasa lo contrario.</b> En el quintil más bajo la mediana es 1.207 m y el 52% de la población vive a más de 1 km de una estación; en el más alto, 565 m y 22%. La red se concentra en el centro y el norte, y el sur queda lejos.</p>
+<p><b>Con el subte pasa lo contrario.</b> En el quintil más bajo la mediana es 1.207 m y el 52% de la población vive a más de 1 km de una estación; en el más alto, 565 m y 22%. La relación radio por radio es débil (rho = -0,14): la diferencia aparece sobre todo entre los extremos, porque la red se concentra en el centro y el norte y deja lejos al sur.</p>
+<p><b>Gas y cloacas.</b> En toda la ciudad, el 6,7% de los hogares cocina con garrafa u otro combustible sin gas de red y el 2,8% no tiene baño con descarga a cloaca. No es un problema difuso: se concentra en pocos radios (villas, asentamientos, algunos inquilinatos), donde llega a la mayoría de los hogares. Se ven en el mapa con el selector.</p>
+<p class="meta">Todo esto es descriptivo: muestra cómo se reparten los servicios, no por qué. El censo cuenta a toda la población, así que estas medianas no tienen error de muestreo; la EAH sí (es una encuesta).</p>
 <figure><img src="img/distancia_por_quintil.png" alt="Gráfico de barras: distancia mediana a cada servicio por quintil socioeconómico">
 <figcaption>Distancia mediana en línea recta, ponderada por población. Cada quintil reúne ~20% de las personas.</figcaption></figure>
 
@@ -35,14 +39,17 @@
 <figure><img src="img/validacion_ise_ipcf.png" alt="Dispersión: índice socioeconómico vs ingreso per cápita familiar por comuna">
 <figcaption>Las comunas 10 y 1 son las que más se apartan. En la 1 conviven Puerto Madero y el Barrio Padre Mugica (ex villa 31): el índice, que promedia radios, la ubica más abajo que el ingreso medio de sus hogares.</figcaption></figure>
 
+<h2>Antecedentes</h2>
+<p>El proyecto dialoga con trabajos previos sobre desigualdad y acceso en Buenos Aires: el estudio de acceso a pie a servicios por radio censal en el AMBA de Factor Data (IDAES-UNSAM y Fundación Bunge y Born, 2020; Censo 2010), los mapas sociales de la Buenos Aires metropolitana y el Atlas de Espacios Verdes (Jornadas IDERA 2023). Lo que agrega este: Censo 2022, un índice validado de forma explícita contra el ingreso y un código reproducible de punta a punta. Referencias en el <a href="https://github.com/cantonmaximo-lab/caba-acceso-servicios#antecedentes">README</a>.</p>
 <h2>Límites</h2>
 <ul>
 <li><b>Falacia ecológica.</b> Los datos describen radios, no personas: un radio de nivel alto puede tener hogares pobres.</li>
 <li><b>Proxies, no ingreso.</b> El índice mide privación (NBI, hacinamiento, educación); distingue bien la pobreza estructural y peor los niveles medios.</li>
 <li><b>Línea recta.</b> La distancia no considera calles, vías ni barreras; tampoco capacidad, calidad o vacantes de cada servicio.</li>
 <li><b>Efecto borde.</b> No incluye servicios de la Provincia: en radios cerca de la General Paz o el Riachuelo (14% de la población) la distancia real puede ser menor.</li>
+<li><b>Error de muestreo de la EAH.</b> El ingreso por comuna es una estimación de encuesta; con 15 comunas, la validación es un orden de magnitud, no una prueba fina.</li>
 <li><b>Fechas distintas.</b> Censo: mayo de 2022. Escuelas: padrón vigente al descargar. CeSAC: 2020. Subte: 2022 (90 estaciones). EAH: 2022.</li>
 </ul>
-<p>Método completo, fuentes y cómo reproducirlo: <a href="https://github.com/cantonmaximo-lab/caba-acceso-servicios">repositorio en GitHub</a>.</p>
+<p>Método completo, fuentes y cómo reproducirlo: <a href="https://github.com/cantonmaximo-lab/caba-acceso-servicios">repositorio en GitHub</a>. Datos por radio (CSV, una fila por radio con todos los indicadores y distancias): <a href="https://github.com/cantonmaximo-lab/caba-acceso-servicios/raw/main/data/processed/radios_final.csv">descargar</a>.</p>
 <p class="meta">Fuentes: INDEC, Censo Nacional de Población, Hogares y Viviendas 2022; IDECBA, Encuesta Anual de Hogares 2022; GCBA, BA Data.</p>
 </main></body></html>
