@@ -1,0 +1,4 @@
+indicador,pct_nbi,pct_hacin,pct_clima_bajo
+pct_nbi,1,0.762,0.623
+pct_hacin,0.762,1,0.613
+pct_clima_bajo,0.623,0.613,1
