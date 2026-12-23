@@ -121,7 +121,11 @@ estilo_puntos <- list(
   subte = list(color = "#000000", nombre = "Estaciones de subte"))
 
 m <- leaflet(options = leafletOptions(minZoom = 10, preferCanvas = TRUE, zoomSnap = 0.25)) |>
-  addProviderTiles(providers$CartoDB.Positron, group = "Base") |>
+  # Fondo oficial del IGN: no pide clave (CARTO sí). {-y} es la numeración TMS.
+  addTiles("https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/mapabase_gris@EPSG%3A3857@png/{z}/{x}/{-y}.png",
+           attribution = paste("<a href='https://www.ign.gob.ar/AreaServicios/Argenmap/Introduccion' target='_blank'>Instituto Geográfico Nacional</a> |",
+                               "&copy; <a href='https://www.openstreetmap.org/copyright' target='_blank'>OpenStreetMap</a>"),
+           options = tileOptions(minZoom = 3, maxZoom = 18), group = "Base") |>
   fitBounds(-58.531, -34.705, -58.335, -34.527) |>
   addPolygons(data = radios_web, layerId = ~id_geo, group = "Radios censales",
               fillColor = variables$ise$colores, fillOpacity = opacidad,
